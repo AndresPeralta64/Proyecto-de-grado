@@ -39,11 +39,11 @@ export class MicrocredencialesComponente implements OnInit, OnDestroy {
 
   // Ordenamiento
   ordenarPor = {
-    microcredencial: true,
-    emisor: true,
-    nivel: true,
-    duracion: true,
-    estado: true
+    microcredencial: false,
+    emisor: false,
+    nivel: false,
+    duracion: false,
+    estado: false
   };
 
   // Listado de microcredenciales reales obtenidas de la base de datos
