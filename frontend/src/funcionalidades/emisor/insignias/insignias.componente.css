@@ -44,3 +44,26 @@
   scrollbar-color: #e5e5e5 transparent;
   scrollbar-width: thin;
 }
+
+/* Receptores scrollbar styling (wider and more visible) */
+.receptores-scrollbar::-webkit-scrollbar {
+  width: 10px;
+}
+
+.receptores-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.receptores-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #e5e5e5;
+  border-radius: 5px;
+}
+
+.receptores-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: #8b8b8b;
+}
+
+.receptores-scrollbar {
+  scrollbar-color: #e5e5e5 transparent;
+  scrollbar-width: auto;
+}
