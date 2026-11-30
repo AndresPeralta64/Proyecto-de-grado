@@ -24,11 +24,11 @@ La plataforma permite diseñar, aprobar, emitir, almacenar, compartir y validar 
 
 | Capa | Tecnología | Versión | Propósito |
 | :--- | :--- | :--- | :--- |
-| **Frontend** | Angular | `20.3.0` | Arquitectura moderna de *Standalone Components*, carga diferida (*lazy loading*) y *Guards* de seguridad. |
+| **Frontend** | Angular | `20.3.20` | Arquitectura moderna de *Standalone Components*, carga diferida (*lazy loading*) y *Guards* de seguridad. |
 | **Estilos Frontend** | Tailwind CSS | `4.3.3` | Diseño responsivo e interfaz institucional moderna sin dependencias pesadas. |
 | **Exportación PDF** | jsPDF / html2canvas | `4.2.1` / `1.4.1` | Generación en el cliente del documento de perfil académico en PDF A4. |
-| **Backend** | Node.js / Express | `22.x` / `4.16.1` | API REST modular, gestión de identidades y controladores de emisión. |
-| **Base de Datos** | PostgreSQL | `16.x` | Persistencia relacional, consultas SQL parametrizadas y almacenamiento JSONB. |
+| **Backend** | Node.js / Express | `26.13.1` / `4.16.4` | API REST modular, gestión de identidades y controladores de emisión. |
+| **Base de Datos** | PostgreSQL | `18.6` | Persistencia relacional, consultas SQL parametrizadas y almacenamiento JSONB. |
 | **Driver BD** | `pg` (node-postgres) | `8.20.0` | Pool de conexiones directas sin sobrecarga de ORM. |
 | **Seguridad Token** | JSON Web Tokens (`jsonwebtoken`) | `9.0.3` | Autenticación *stateless* (HS256) con expiración de 12 horas. |
 | **Hash de Contraseñas**| `bcryptjs` | `3.0.3` | Hashing unidireccional con 10 rondas de salt. |
