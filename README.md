@@ -129,7 +129,7 @@ Abra su navegador web y navegue:
 Si desea modificar código en tiempo real con recarga activa (*hot-reload*):
 
 ### Prerrequisitos
-* **Node.js:** Versión 20.x o 22.x LTS instalada.
+* **Node.js:** Versión 26.13.1 instalada.
 * **PostgreSQL:** Versión 14 o superior en ejecución en el puerto 5432.
 * **Angular CLI:** `npm install -g @angular/cli@20`
 

@@ -35,6 +35,7 @@ export class InsigniasReceptorComponente implements OnInit, OnDestroy {
     fecha: true,
     emisor: false,
     microcredencial: false,
+    areaConocimiento: false,
     duracion: false,
     estado: false
   };
@@ -123,6 +124,9 @@ export class InsigniasReceptorComponente implements OnInit, OnDestroy {
             break;
           case 'microcredencial':
             cmp = (a.microcredencial || '').localeCompare(b.microcredencial || '');
+            break;
+          case 'areaConocimiento':
+            cmp = (a.area_conocimiento || '').localeCompare(b.area_conocimiento || '');
             break;
           case 'duracion':
             cmp = (parseInt(String(a.duracion), 10) || 0) - (parseInt(String(b.duracion), 10) || 0);

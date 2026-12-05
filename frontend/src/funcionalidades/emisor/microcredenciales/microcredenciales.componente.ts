@@ -1059,8 +1059,10 @@ export class MicrocredencialesEmisorComponente implements OnInit, OnDestroy {
     const file = event.target.files[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      this.errores['insignia'] = 'El archivo seleccionado debe ser una imagen.';
+    const esPng = file.type === 'image/png' && file.name.toLowerCase().endsWith('.png');
+    if (!esPng) {
+      this.errores['insignia'] = 'Solo se permiten imágenes en formato PNG (.png).';
+      this.archivoInsigniaCargada = null;
       event.target.value = '';
       return;
     }

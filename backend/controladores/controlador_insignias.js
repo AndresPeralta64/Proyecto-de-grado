@@ -8,6 +8,7 @@ const encodeChunks = require('png-chunks-encode');
 const textChunk = require('png-chunk-text');
 const bs58 = require('bs58');
 const jsonld = require('jsonld');
+const { cargadorJsonLd } = require('../utilidades/cargador_jsonld');
 const { firmarEd25519 } = require('../servicios/servicio_criptografia');
 const { obtenerClaves } = require('../utilidades/llaves');
 const { v4: uuidv4 } = require('uuid');
@@ -142,8 +143,16 @@ const emitirInsignias = async (req, res) => {
                 "verificationMethod": `${host}/api/public/issuer#key-1`
               };
 
-              const docCanon = await jsonld.normalize(assertion, { algorithm: 'URDNA2015', format: 'application/n-quads' });
-              const proofCanon = await jsonld.normalize(proofOptions, { algorithm: 'URDNA2015', format: 'application/n-quads' });
+              const docCanon = await jsonld.normalize(assertion, {
+                algorithm: 'URDNA2015',
+                format: 'application/n-quads',
+                documentLoader: cargadorJsonLd
+              });
+              const proofCanon = await jsonld.normalize(proofOptions, {
+                algorithm: 'URDNA2015',
+                format: 'application/n-quads',
+                documentLoader: cargadorJsonLd
+              });
 
               const hashDoc = crypto.createHash('sha256').update(docCanon).digest();
               const hashProof = crypto.createHash('sha256').update(proofCanon).digest();

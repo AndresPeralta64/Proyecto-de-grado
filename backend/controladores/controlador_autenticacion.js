@@ -79,8 +79,8 @@ const verificarCorreo = async (req, res) => {
   }
 };
 
-/**
- * [HU-002] SOLICITAR RESTABLECIMIENTO DE CONTRASEÑA
+/*
+  SOLICITAR RESTABLECIMIENTO DE CONTRASEÑA
  */
 const solicitarRestablecimiento = async (req, res) => {
   const { correo } = req.body;
@@ -116,8 +116,8 @@ const solicitarRestablecimiento = async (req, res) => {
   }
 };
 
-/**
- * [HU-002] CONFIRMAR RESTABLECIMIENTO DE CONTRASEÑA
+/*
+  CONFIRMAR RESTABLECIMIENTO DE CONTRASEÑA
  */
 const confirmarRestablecimiento = async (req, res) => {
   const { token, nuevaContrasenia } = req.body;
