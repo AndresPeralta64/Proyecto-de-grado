@@ -32,11 +32,14 @@ const almacenamiento = multer.diskStorage({
 });
 
 const filtroArchivo = (req, archivo, cb) => {
-    // Aceptar solo imágenes
-    if (archivo.mimetype.startsWith('image/')) {
+    const extension = path.extname(archivo.originalname).toLowerCase();
+    // Aceptar únicamente imágenes PNG para garantizar compatibilidad con Badge Baking
+    if (archivo.mimetype === 'image/png' && extension === '.png') {
         cb(null, true);
     } else {
-        cb(new Error('Solo se permiten imágenes (png, jpg, etc.)'), false);
+        const error = new Error('Solo se permiten imágenes en formato PNG (.png).');
+        error.status = 400;
+        cb(error, false);
     }
 };
 

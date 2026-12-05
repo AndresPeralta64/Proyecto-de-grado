@@ -1,7 +1,7 @@
 # ==============================================================================
 # Etapa 1: Compilación de la aplicación Angular 20
 # ==============================================================================
-FROM node:22-alpine AS build
+FROM node:26.13.1-alpine AS build
 
 WORKDIR /app
 

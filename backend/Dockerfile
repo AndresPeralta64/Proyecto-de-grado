@@ -1,5 +1,5 @@
 # Imagen base oficial de Node.js en Alpine Linux (versión LTS liviana y segura)
-FROM node:22-alpine
+FROM node:26.13.1-alpine
 
 # Definir directorio de trabajo dentro del contenedor
 WORKDIR /app
