@@ -9,6 +9,7 @@ const textChunk = require('png-chunk-text');
 const bs58 = require('bs58');
 const jsonld = require('jsonld');
 const { cargadorJsonLd } = require('../utilidades/cargador_jsonld');
+const { verificarAssertionOB3 } = require('../utilidades/verificador_ob3');
 const { firmarEd25519 } = require('../servicios/servicio_criptografia');
 const { obtenerClaves } = require('../utilidades/llaves');
 const { v4: uuidv4 } = require('uuid');
@@ -256,7 +257,10 @@ const obtenerHistorial = async (req, res) => {
     const query = `
       SELECT 
         ie.id_insignia AS id,
+        ie.id_global,
         u.nombres || ' ' || u.apellidos AS receptor,
+        u.nombres AS receptor_nombres,
+        u.apellidos AS receptor_apellidos,
         u.correo AS receptor_correo,
         c.nombre AS carrera,
         m.nombre AS microcredencial,
@@ -347,9 +351,12 @@ const obtenerHistorialGeneral = async (req, res) => {
     const query = `
       SELECT
         ie.id_insignia AS id,
+        ie.id_global,
         e.nombres || ' ' || e.apellidos AS emisor,
         e.correo AS emisor_correo,
         u.nombres || ' ' || u.apellidos AS receptor,
+        u.nombres AS receptor_nombres,
+        u.apellidos AS receptor_apellidos,
         u.correo AS receptor_correo,
         c.nombre AS carrera,
         m.nombre AS microcredencial,
@@ -394,6 +401,8 @@ const obtenerHistorialReceptor = async (req, res) => {
       SELECT 
         ie.id_insignia AS id,
         ie.id_global,
+        ur.nombres AS receptor_nombres,
+        ur.apellidos AS receptor_apellidos,
         ue.nombres || ' ' || ue.apellidos AS emisor,
         ue.correo AS emisor_correo,
         m.nombre AS microcredencial,
@@ -417,6 +426,7 @@ const obtenerHistorialReceptor = async (req, res) => {
         END AS estado,
         TO_CHAR(ie.fecha_emision, 'DD/MM/YYYY HH24:MI') AS fecha
       FROM insignia_emitida ie
+      JOIN usuario ur ON ie.receptor = ur.id_usuario
       JOIN usuario ue ON ie.emisor = ue.id_usuario
       JOIN microcredencial m ON ie.microcredencial = m.id_microcredencial
       JOIN nivel_microcredencial n ON m.nivel = n.id_nivel
@@ -440,6 +450,8 @@ const obtenerInsigniaPublica = async (req, res) => {
     const query = `
       SELECT 
         ie.id_global,
+        ur.nombres AS receptor_nombres,
+        ur.apellidos AS receptor_apellidos,
         ue.nombres || ' ' || ue.apellidos AS emisor,
         ue.correo AS emisor_correo,
         m.nombre AS microcredencial,
@@ -463,6 +475,7 @@ const obtenerInsigniaPublica = async (req, res) => {
         END AS estado,
         TO_CHAR(ie.fecha_emision, 'DD/MM/YYYY HH24:MI') AS fecha
       FROM insignia_emitida ie
+      JOIN usuario ur ON ie.receptor = ur.id_usuario
       JOIN usuario ue ON ie.emisor = ue.id_usuario
       JOIN microcredencial m ON ie.microcredencial = m.id_microcredencial
       JOIN nivel_microcredencial n ON m.nivel = n.id_nivel
@@ -514,6 +527,80 @@ const obtenerEmisionesPublicasPorMicrocredencial = async (req, res) => {
   }
 };
 
+const verificarInsigniaPublica = async (req, res) => {
+  try {
+    const { idGlobal } = req.params;
+    if (!idGlobal || !idGlobal.trim()) {
+      return res.status(400).json({
+        exito: false,
+        valido: false,
+        codigo: 'PARAMETRO_INVALIDO',
+        mensaje: 'Identificador de insignia no válido.'
+      });
+    }
+
+    const consulta = 'SELECT id_global, estado, assertion_jsonld FROM insignia_emitida WHERE id_global = $1';
+    const resultadoBD = await consultar(consulta, [idGlobal.trim()]);
+
+    if (resultadoBD.rows.length === 0) {
+      return res.status(200).json({
+        exito: true,
+        valido: false,
+        codigo: 'NO_ENCONTRADA',
+        mensaje: 'Insignia digital inválida porque no se encontró en los registros institucionales'
+      });
+    }
+
+    const { estado, assertion_jsonld: assertion } = resultadoBD.rows[0];
+    const claves = await obtenerClaves();
+    const verificacion = await verificarAssertionOB3(assertion, claves?.clave_publica);
+
+    if (!verificacion.cumpleOB3) {
+      return res.status(200).json({
+        exito: true,
+        valido: false,
+        codigo: 'OB3_INVALIDO',
+        mensaje: 'Insignia digital inválida porque no cumple los parámetros del estándar Open Badges 3.0',
+        detalles: verificacion.erroresOB3
+      });
+    }
+
+    if (!verificacion.firmaValida) {
+      return res.status(200).json({
+        exito: true,
+        valido: false,
+        codigo: 'FIRMA_INVALIDA',
+        mensaje: 'Insignia digital inválida porque no pudo verificarse su autenticidad criptográfica',
+        detalles: verificacion.razonFirma
+      });
+    }
+
+    if (estado === 2) {
+      return res.status(200).json({
+        exito: true,
+        valido: false,
+        codigo: 'REVOCADA',
+        mensaje: 'Insignia digital inválida porque ha sido revocada'
+      });
+    }
+
+    return res.status(200).json({
+      exito: true,
+      valido: true,
+      codigo: 'VALIDA',
+      mensaje: 'Insignia digital válida, para más información consulte la pestaña recién abierta'
+    });
+  } catch (error) {
+    console.error('Error en verificarInsigniaPublica:', error);
+    return res.status(500).json({
+      exito: false,
+      valido: false,
+      codigo: 'ERROR_INTERNO',
+      mensaje: 'No se pudo completar la verificación de la insignia digital'
+    });
+  }
+};
+
 module.exports = {
   obtenerHistorialGeneral,
   emitirInsignias,
@@ -522,6 +609,7 @@ module.exports = {
   obtenerReceptoresConInsignia,
   obtenerHistorialReceptor,
   obtenerInsigniaPublica,
+  verificarInsigniaPublica,
   consultarEstadoEmision,
   obtenerEmisionesPublicasPorMicrocredencial
 };
