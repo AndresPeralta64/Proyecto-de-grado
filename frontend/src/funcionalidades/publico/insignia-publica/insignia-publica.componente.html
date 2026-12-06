@@ -383,6 +383,7 @@
               <span class="font-bold uppercase">Verificación Pública:</span>
               <div class="flex items-center gap-2 w-full">
                 <a [href]="insignia.url_externo" target="_blank" rel="noopener noreferrer"
+                  (click)="verificarEnlacePublico($event)"
                   class="font-normal text-[#0EA5E9] hover:underline truncate">
                   {{ insignia.url_externo }}
                 </a>
@@ -532,5 +533,20 @@
 
       </div>
     </main>
+  </div>
+
+  <!-- Notificación Toast -->
+  <div *ngIf="mostrarToast"
+    [ngClass]="tipoToast === 'exito' ? 'bg-[#E7F9E7] border-[#D1F2D1] text-[#35BC30]' : 'bg-[#FEE7E7] border-[#FAD1D1] text-[#C12B2B]'"
+    class="fixed bottom-6 right-6 px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-3 animate-bounce-in z-[300] border transition-all duration-300">
+    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" class="flex-shrink-0"
+      [attr.stroke]="tipoToast === 'exito' ? '#35BC30' : '#C12B2B'">
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2">
+        <path stroke-width="1.5" d="M12 21.5a9.5 9.5 0 1 0 0-19a9.5 9.5 0 0 0 0 19m.005-4.222v-6.333" />
+        <path d="M11.995 7.278a.222.222 0 1 0 0-.444a.222.222 0 0 0 0 .444" />
+        <path stroke-width="2" d="M11.956 7.443h.01" />
+      </g>
+    </svg>
+    <span class="font-medium text-sm tracking-tight">{{ mensajeToast }}</span>
   </div>
 </div>

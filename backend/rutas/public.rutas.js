@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { consultar } = require('../servicios/base_datos');
 const { obtenerClaves } = require('../utilidades/llaves');
-const { obtenerInsigniaPublica } = require('../controladores/controlador_insignias');
+const { obtenerInsigniaPublica, verificarInsigniaPublica } = require('../controladores/controlador_insignias');
 const { obtenerPerfilesAcademicosPublicos, obtenerPerfilAcademicoPublicoPorId } = require('../controladores/controlador_usuario');
 const { obtenerMicrocredencialesPublicas, obtenerDetalleMicrocredencialPublica } = require('../controladores/controlador_microcredencial');
 const { obtenerEmisionesPublicasPorMicrocredencial } = require('../controladores/controlador_insignias');
@@ -66,6 +66,9 @@ router.get('/assertions/:idGlobal', async (req, res) => {
 
 // Detalles públicos de la insignia (para la página de compartir)
 router.get('/insignia/:idGlobal', obtenerInsigniaPublica);
+
+// Verificación pública criptográfica y Open Badges 3.0
+router.get('/verificar/:idGlobal', verificarInsigniaPublica);
 
 // Obtener perfiles académicos públicos
 router.get('/perfiles-academicos', obtenerPerfilesAcademicosPublicos);

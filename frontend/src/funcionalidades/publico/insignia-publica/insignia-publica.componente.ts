@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule, Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { InsigniaServicio } from '../../../core/servicios/insignia.servicio';
 import { NavegacionComponente } from '../../compartido/navegacion/navegacion.componente';
 import { SidebarComponent } from '../../compartido/sidebar/sidebar.componente';
@@ -13,7 +14,7 @@ import { ServicioToken } from '../../../core/servicios/token.servicio';
   imports: [CommonModule, RouterModule, NavegacionComponente, SidebarComponent],
   templateUrl: './insignia-publica.componente.html'
 })
-export class InsigniaPublicaComponente implements OnInit {
+export class InsigniaPublicaComponente implements OnInit, OnDestroy {
   idGlobal: string = '';
   insignia: any = null;
   cargando: boolean = true;
@@ -22,6 +23,13 @@ export class InsigniaPublicaComponente implements OnInit {
   formatoDescarga: 'PNG' | 'JSON' = 'PNG';
   dropdownFormatoAbierto: boolean = false;
   rolActual: string = '';
+
+  mostrarToast = false;
+  mensajeToast = '';
+  tipoToast: 'exito' | 'error' | 'advertencia' = 'exito';
+  private toastTimeout: any = null;
+  private aperturaTabTimeout: any = null;
+  private subscription: Subscription = new Subscription();
 
   constructor(
     private route: ActivatedRoute,
@@ -124,7 +132,7 @@ export class InsigniaPublicaComponente implements OnInit {
           const url = window.URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `insignia-${this.insignia.microcredencial.replace(/\s+/g, '-').toLowerCase()}.png`;
+          a.download = this.insigniaServicio.construirNombreArchivo(this.insignia, 'png');
           document.body.appendChild(a);
           a.click();
           window.URL.revokeObjectURL(url);
@@ -141,7 +149,7 @@ export class InsigniaPublicaComponente implements OnInit {
           const url = window.URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `insignia-${this.insignia.microcredencial.replace(/\s+/g, '-').toLowerCase()}.json`;
+          a.download = this.insigniaServicio.construirNombreArchivo(this.insignia, 'json');
           document.body.appendChild(a);
           a.click();
           window.URL.revokeObjectURL(url);
@@ -166,12 +174,58 @@ export class InsigniaPublicaComponente implements OnInit {
     }
   }
 
+  ngOnDestroy(): void {
+    this.subscription.unsubscribe();
+    if (this.toastTimeout) {
+      clearTimeout(this.toastTimeout);
+    }
+    if (this.aperturaTabTimeout) {
+      clearTimeout(this.aperturaTabTimeout);
+    }
+  }
+
+  lanzarNotificacion(mensaje: string, tipo: 'exito' | 'error' | 'advertencia') {
+    if (this.toastTimeout) {
+      clearTimeout(this.toastTimeout);
+    }
+    this.mensajeToast = mensaje;
+    this.tipoToast = tipo;
+    this.mostrarToast = true;
+    this.toastTimeout = setTimeout(() => {
+      this.mostrarToast = false;
+      this.toastTimeout = null;
+    }, 4500);
+  }
+
   copiarUrlVerificacion() {
     if (this.insignia?.url_externo) {
       navigator.clipboard.writeText(this.insignia.url_externo).then(() => {
-        // URL copiada al portapapeles
+        this.lanzarNotificacion('URL copiada al portapapeles', 'exito');
+      }).catch(() => {
+        this.lanzarNotificacion('Error al copiar la URL', 'error');
       });
     }
+  }
+
+  verificarEnlacePublico(event: Event) {
+    event.preventDefault();
+    if (this.aperturaTabTimeout) {
+      clearTimeout(this.aperturaTabTimeout);
+      this.aperturaTabTimeout = null;
+    }
+
+    this.subscription.add(
+      this.insigniaServicio.verificarEstadoEnlacePublico(this.insignia, this.idGlobal).subscribe((resultado) => {
+        this.lanzarNotificacion(resultado.mensaje, resultado.tipo);
+        const url = this.insignia?.url_externo;
+        if (url) {
+          this.aperturaTabTimeout = setTimeout(() => {
+            window.open(url, '_blank', 'noopener,noreferrer');
+            this.aperturaTabTimeout = null;
+          }, 5000);
+        }
+      })
+    );
   }
 }
 

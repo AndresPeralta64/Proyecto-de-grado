@@ -292,7 +292,7 @@ export class InsigniasReceptorComponente implements OnInit, OnDestroy {
           const url = window.URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `insignia-${insignia.microcredencial.replace(/\s+/g, '-').toLowerCase()}.png`;
+          a.download = this.insigniaServicio.construirNombreArchivo(insignia, 'png');
           document.body.appendChild(a);
           a.click();
           window.URL.revokeObjectURL(url);
@@ -310,7 +310,7 @@ export class InsigniasReceptorComponente implements OnInit, OnDestroy {
           const url = window.URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `insignia-${insignia.microcredencial.replace(/\s+/g, '-').toLowerCase()}.json`;
+          a.download = this.insigniaServicio.construirNombreArchivo(insignia, 'json');
           document.body.appendChild(a);
           a.click();
           window.URL.revokeObjectURL(url);

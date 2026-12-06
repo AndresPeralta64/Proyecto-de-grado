@@ -44,9 +44,11 @@ const descifrarAES = (textoCifrado, esObjeto = false) => {
 };
 
 const firmarEd25519 = (datos, clavePrivadaJWK) => {
-  const contenido = typeof datos === 'string' ? datos : JSON.stringify(datos);
+  const contenido = Buffer.isBuffer(datos)
+    ? datos
+    : Buffer.from(typeof datos === 'string' ? datos : JSON.stringify(datos));
   const llavePrivada = crypto.createPrivateKey({ key: clavePrivadaJWK, format: 'jwk' });
-  const firmaBuffer = crypto.sign(null, Buffer.from(contenido), llavePrivada);
+  const firmaBuffer = crypto.sign(null, contenido, llavePrivada);
   return firmaBuffer; // Devuelve un Buffer para que el controlador lo codifique como guste (bs58, etc)
 };
 

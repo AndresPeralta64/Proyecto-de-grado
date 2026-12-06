@@ -204,6 +204,12 @@ export class InsigniasEmisorComponente implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.subscription.unsubscribe();
+    if (this.toastTimeout) {
+      clearTimeout(this.toastTimeout);
+    }
+    if (this.aperturaTabTimeout) {
+      clearTimeout(this.aperturaTabTimeout);
+    }
   }
 
   // Getters para filtrado y paginación
@@ -420,13 +426,19 @@ export class InsigniasEmisorComponente implements OnInit, OnDestroy {
   mostrarToast = false;
   mensajeToast = '';
   tipoToast: 'exito' | 'error' | 'advertencia' = 'exito';
+  private toastTimeout: any = null;
+  private aperturaTabTimeout: any = null;
 
   lanzarNotificacion(mensaje: string, tipo: 'exito' | 'error' | 'advertencia') {
+    if (this.toastTimeout) {
+      clearTimeout(this.toastTimeout);
+    }
     this.mensajeToast = mensaje;
     this.tipoToast = tipo;
     this.mostrarToast = true;
-    setTimeout(() => {
+    this.toastTimeout = setTimeout(() => {
       this.mostrarToast = false;
+      this.toastTimeout = null;
     }, 4500);
   }
 
@@ -510,6 +522,27 @@ export class InsigniasEmisorComponente implements OnInit, OnDestroy {
     });
   }
 
+  verificarEnlacePublico(event: Event, insignia: any) {
+    event.preventDefault();
+    if (this.aperturaTabTimeout) {
+      clearTimeout(this.aperturaTabTimeout);
+      this.aperturaTabTimeout = null;
+    }
+
+    this.subscription.add(
+      this.insigniaServicio.verificarEstadoEnlacePublico(insignia).subscribe((resultado) => {
+        this.lanzarNotificacion(resultado.mensaje, resultado.tipo);
+        const url = insignia?.url_externo;
+        if (url) {
+          this.aperturaTabTimeout = setTimeout(() => {
+            window.open(url, '_blank', 'noopener,noreferrer');
+            this.aperturaTabTimeout = null;
+          }, 5000);
+        }
+      })
+    );
+  }
+
   descargarInsignia(insignia: any) {
     if (!insignia) return;
 
@@ -521,7 +554,7 @@ export class InsigniasEmisorComponente implements OnInit, OnDestroy {
           const url = window.URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `insignia-${insignia.microcredencial.replace(/\s+/g, '-').toLowerCase()}.png`;
+          a.download = this.insigniaServicio.construirNombreArchivo(insignia, 'png');
           document.body.appendChild(a);
           a.click();
           window.URL.revokeObjectURL(url);
@@ -539,7 +572,7 @@ export class InsigniasEmisorComponente implements OnInit, OnDestroy {
           const url = window.URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `insignia-${insignia.microcredencial.replace(/\s+/g, '-').toLowerCase()}.json`;
+          a.download = this.insigniaServicio.construirNombreArchivo(insignia, 'json');
           document.body.appendChild(a);
           a.click();
           window.URL.revokeObjectURL(url);
