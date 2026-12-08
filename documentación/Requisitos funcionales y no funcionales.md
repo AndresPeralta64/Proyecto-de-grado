@@ -14,7 +14,7 @@ Los requisitos funcionales describen las acciones y los servicios que el sistema
 | **RF-006** | Gestión de microcredenciales | El sistema debe permitir al Administrador y al Emisor buscar, eliminar y modificar el estado de microcredenciales (activa o inactiva). Una vez que un Emisor inactive una microcredencial, no podrá reactivarla a menos que lo haga un Administrador. |
 | **RF-007** | Aprobación de microcredenciales | El sistema debe permitir al Administrador aprobar o rechazar microcredenciales pendientes, con justificación obligatoria en caso de rechazo. |
 | **RF-008** | Registro de microcredenciales | El sistema debe permitir al Emisor registrar una nueva microcredencial, incluyendo la configuración de metadatos académicos bajo el estándar Open Badges 3.0 y el diseño o carga de la insignia digital asociada. |
-| **RF-009** | Asociación de insignia digital a microcredencial | El sistema debe permitir al Emisor diseñar una insignia digital mediante plantillas o cargar una insignia digital en varios formatos. |
+| **RF-009** | Asociación de insignia digital a microcredencial | El sistema debe permitir al Emisor diseñar una insignia digital mediante plantillas o cargar una insignia en formato PNG. |
 | **RF-010** | Visualización de insignias emitidas | El sistema debe permitir al Administrador ver y buscar las insignias emitidas por los Emisores. |
 | **RF-011** | Gestión de insignias digitales | El sistema debe permitir al Emisor emitir y revocar insignias digitales, además de buscar las insignias emitidas por él. |
 | **RF-012** | Gestión de insignias adquiridas | El sistema debe permitir al Receptor buscar y exportar las insignias obtenidas. |

@@ -22,6 +22,7 @@ router.get('/issuer', async (req, res) => {
       "type": ["Profile"],
       "name": "Escuela Superior Politécnica de Chimborazo (ESPOCH)",
       "url": "https://www.espoch.edu.ec",
+      "email": process.env.CORREO_INSTITUCIONAL || "comunicacion@espoch.edu.ec",
       "publicKey": [
         {
           "id": `${host}/api/public/issuer#key-1`,

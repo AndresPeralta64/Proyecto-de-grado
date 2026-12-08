@@ -3,7 +3,7 @@ services:
   # 1. Base de Datos Relacional: PostgreSQL
   # ============================================================================
   postgres_db:
-    image: postgres:16-alpine
+    image: postgres:18-alpine
     container_name: espoch_postgres
     restart: unless-stopped
     environment:
@@ -11,8 +11,11 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CAMBIAR_CONTRASENIA}
     volumes:
-      # Persistencia de los datos relacionales
-      - postgres_data:/var/lib/postgresql/data
+      # Persistencia de los datos relacionales.
+      # Desde PostgreSQL 18 la imagen oficial guarda los datos en /var/lib/postgresql/18/docker,
+      # por lo que el volumen se monta en /var/lib/postgresql (no en /var/lib/postgresql/data).
+      # Se usa un volumen nuevo (postgres18_data) porque los datos de la versión 16 no son compatibles.
+      - postgres18_data:/var/lib/postgresql
       # Inicialización automática del esquema y catálogos en el primer arranque
       - "./documentación/query base de datos.sql:/docker-entrypoint-initdb.d/01_init.sql:ro"
     networks:
@@ -27,7 +30,7 @@ services:
   # 1.1 Respaldo Automático Diario de Base de Datos
   # ============================================================================
   postgres_backup:
-    image: prodrigestivill/postgres-backup-local:16-alpine
+    image: prodrigestivill/postgres-backup-local:18-alpine
     container_name: espoch_postgres_backup
     restart: unless-stopped
     depends_on:
@@ -67,6 +70,7 @@ services:
       AES_SECRET_KEY: ${AES_SECRET_KEY:-la_clave_secreta_aes_256_de_32_bytes!!}
       URL_BACKEND: ${URL_BACKEND:-https://localhost}
       URL_FRONTEND: ${URL_FRONTEND:-https://localhost}
+      CORREO_INSTITUCIONAL: ${CORREO_INSTITUCIONAL:-comunicacion@espoch.edu.ec}
     volumes:
       # Volumen persistente crítico: evita perder fotos de perfil e insignias emitidas (baked PNG)
       - backend_recursos:/app/recursos
@@ -96,7 +100,7 @@ services:
 # Definición de Volúmenes Persistentes
 # ==============================================================================
 volumes:
-  postgres_data:
+  postgres18_data:
     driver: local
   backend_recursos:
     driver: local

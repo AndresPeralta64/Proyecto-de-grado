@@ -5,6 +5,10 @@ const { enviarCorreoRecuperacion } = require('../servicios/servicio_correo');
 const { consultar } = require('../servicios/base_datos');
 require('dotenv').config();
 
+// Política de bloqueo de cuenta por intentos fallidos de inicio de sesión
+const MAX_INTENTOS_FALLIDOS = 5;
+const MINUTOS_BLOQUEO = 15;
+
 /**
  * Procesa la solicitud de inicio de sesión
  */
@@ -21,9 +25,64 @@ const iniciarSesion = async (req, res) => {
       return res.status(401).json({ exito: false, mensaje: 'Las credenciales ingresadas son incorrectas.' });
     }
 
+    // Verificar si la cuenta está bloqueada temporalmente (el cálculo se hace en la BD para evitar desfases de zona horaria)
+    const resBloqueo = await consultar(
+      `SELECT tiempo_bloqueo IS NOT NULL AND tiempo_bloqueo > NOW() AS bloqueada,
+              CEIL(EXTRACT(EPOCH FROM (tiempo_bloqueo - NOW())) / 60)::int AS minutos_restantes
+       FROM usuario WHERE id_usuario = $1`,
+      [usuario.id_usuario]
+    );
+    if (resBloqueo.rows[0].bloqueada) {
+      const minutos = Math.max(resBloqueo.rows[0].minutos_restantes, 1);
+      return res.status(423).json({
+        exito: false,
+        mensaje: `Cuenta bloqueada. Intente nuevamente en ${minutos} ${minutos === 1 ? 'minuto' : 'minutos'}.`
+      });
+    }
+
+    // Si el bloqueo anterior ya venció, se reinicia el contador antes de evaluar el intento actual
+    if (usuario.tiempo_bloqueo) {
+      await consultar(
+        'UPDATE usuario SET intentos_fallidos = 0, tiempo_bloqueo = NULL WHERE id_usuario = $1',
+        [usuario.id_usuario]
+      );
+    }
+
     const esContrasenaCorrecta = await verificarContrasena(contrasenia, usuario.contrasenia);
     if (!esContrasenaCorrecta) {
-      return res.status(401).json({ exito: false, mensaje: 'Las credenciales ingresadas son incorrectas.' });
+      // Registrar el intento fallido y bloquear la cuenta al alcanzar el máximo permitido
+      const resIntento = await consultar(
+        `UPDATE usuario
+         SET intentos_fallidos = intentos_fallidos + 1,
+             tiempo_bloqueo = CASE WHEN intentos_fallidos + 1 >= $2
+                                   THEN NOW() + make_interval(mins => $3::int)
+                                   ELSE NULL END
+         WHERE id_usuario = $1
+         RETURNING intentos_fallidos`,
+        [usuario.id_usuario, MAX_INTENTOS_FALLIDOS, MINUTOS_BLOQUEO]
+      );
+      const intentos = resIntento.rows[0].intentos_fallidos;
+
+      if (intentos >= MAX_INTENTOS_FALLIDOS) {
+        return res.status(423).json({
+          exito: false,
+          mensaje: `Cuenta bloqueada. Intente nuevamente en ${MINUTOS_BLOQUEO} minutos.`
+        });
+      }
+
+      const restantes = MAX_INTENTOS_FALLIDOS - intentos;
+      return res.status(401).json({
+        exito: false,
+        mensaje: `Credenciales incorrectas. Le ${restantes === 1 ? 'queda 1 intento' : `quedan ${restantes} intentos`}.`
+      });
+    }
+
+    // Inicio de sesión correcto: reiniciar el contador de intentos fallidos
+    if (usuario.intentos_fallidos > 0) {
+      await consultar(
+        'UPDATE usuario SET intentos_fallidos = 0, tiempo_bloqueo = NULL WHERE id_usuario = $1',
+        [usuario.id_usuario]
+      );
     }
 
     // Incluimos nombres, apellidos y todos los roles en el token
@@ -147,7 +206,8 @@ const confirmarRestablecimiento = async (req, res) => {
     const contrasenaHash = await bcrypt.hash(nuevaContrasenia, salt);
 
     await consultar('BEGIN');
-    await consultar('UPDATE usuario SET contrasenia = $1 WHERE id_usuario = $2', [contrasenaHash, decodificado.id]);
+    // Al restablecer la contraseña también se desbloquea la cuenta
+    await consultar('UPDATE usuario SET contrasenia = $1, intentos_fallidos = 0, tiempo_bloqueo = NULL WHERE id_usuario = $2', [contrasenaHash, decodificado.id]);
     await consultar('UPDATE token_verificacion SET usado = true WHERE id_token = $1', [registroToken.id_token]);
     await consultar('COMMIT');
 

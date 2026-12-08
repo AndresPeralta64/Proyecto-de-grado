@@ -110,8 +110,10 @@ export class LoginComponente {
         this.cargando = false;
       },
       error: (error) => {
-        // Manejamos el error 401 como credenciales incorrectas bajo el input
-        contraseniaControl?.setErrors({ incorrectas: true });
+        // 401 (credenciales incorrectas, con intentos restantes) y 423 (cuenta bloqueada):
+        // se muestra bajo el input el mensaje enviado por el servidor
+        const mensajeServidor = (error?.status === 401 || error?.status === 423) ? error?.error?.mensaje : null;
+        contraseniaControl?.setErrors({ incorrectas: mensajeServidor || true });
         this.cargando = false;
       }
     });
@@ -156,7 +158,8 @@ export class LoginComponente {
       return 'Ingrese su contraseña.';
     }
     if (control.errors?.['incorrectas']) {
-      return 'Las credenciales ingresadas son incorrectas.';
+      const mensaje = control.errors['incorrectas'];
+      return typeof mensaje === 'string' ? mensaje : 'Las credenciales ingresadas son incorrectas.';
     }
     return '';
   }
