@@ -18,7 +18,7 @@ if %errorlevel% equ 0 (
     docker exec -t espoch_postgres pg_dump -U postgres -d Microcredenciales_ESPOCH > "%DIRECTORIO_RESPALDOS%\%NOMBRE_ARCHIVO%"
 ) else (
     echo Ejecutando respaldo local con pg_dump...
-    set PGPASSWORD=CAMBIAR_CONTRASENIA
+    REM pg_dump usa la variable de entorno PGPASSWORD; si no esta definida, solicitara la contrasena
     pg_dump -h 127.0.0.1 -p 5432 -U postgres -d Microcredenciales_ESPOCH > "%DIRECTORIO_RESPALDOS%\%NOMBRE_ARCHIVO%"
 )
 

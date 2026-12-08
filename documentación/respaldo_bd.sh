@@ -18,7 +18,7 @@ if docker ps --format '{{.Names}}' | grep -q "espoch_postgres"; then
     docker exec -t espoch_postgres pg_dump -U postgres -d Microcredenciales_ESPOCH | gzip > "${DIRECTORIO_RESPALDOS}/${NOMBRE_ARCHIVO}"
 else
     echo "Ejecutando respaldo local con pg_dump..."
-    PGPASSWORD="${PGPASSWORD:-CAMBIAR_CONTRASENIA}" pg_dump -h 127.0.0.1 -p 5432 -U postgres -d Microcredenciales_ESPOCH | gzip > "${DIRECTORIO_RESPALDOS}/${NOMBRE_ARCHIVO}"
+    PGPASSWORD="${PGPASSWORD:?Defina la variable PGPASSWORD antes de ejecutar el script}" pg_dump -h 127.0.0.1 -p 5432 -U postgres -d Microcredenciales_ESPOCH | gzip > "${DIRECTORIO_RESPALDOS}/${NOMBRE_ARCHIVO}"
 fi
 
 if [ $? -eq 0 ]; then
