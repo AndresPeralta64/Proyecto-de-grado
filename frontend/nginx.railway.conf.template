@@ -1,0 +1,57 @@
+# ==============================================================================
+# Configuración de Nginx para el despliegue en Railway
+# ------------------------------------------------------------------------------
+# Railway termina el TLS (HTTPS) en su propio borde, por lo que aquí no se usa
+# certificado ni redirección a HTTPS. Nginx escucha en HTTP plano en el puerto que
+# Railway asigna (${PORT}) y reenvía /api y /recursos al backend por la red privada.
+# Las variables ${...} se sustituyen al iniciar el contenedor (envsubst de la imagen
+# oficial de Nginx). Para el despliegue con docker-compose se usa nginx.conf.
+# ==============================================================================
+server {
+    listen ${PORT};
+    listen [::]:${PORT};
+    server_name _;
+
+    # DNS interno de Railway: permite resolver el backend aunque se reinicie o cambie de IP
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=10s ipv6=on;
+    set $backend_upstream http://${BACKEND_HOST};
+
+    # Permitir subida de archivos (insignias hasta 5MB y fotos de perfil hasta 2MB)
+    client_max_body_size 10M;
+
+    # Habilitar compresión Gzip para optimizar transferencia
+    gzip on;
+    gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript image/svg+xml;
+
+    # 1. Rutas del Frontend Angular (Single Page Application)
+    location / {
+        root /usr/share/nginx/html;
+        index index.html index.htm;
+        try_files $uri $uri/ /index.html;
+    }
+
+    # 2. Proxy inverso para los endpoints de la API hacia el servicio Backend
+    location /api/ {
+        proxy_pass $backend_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+
+    # 3. Proxy para los archivos multimedia e insignias almacenadas en el Backend
+    location /recursos/ {
+        proxy_pass $backend_upstream;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+
+    # 4. Manejo de errores estándar
+    error_page 500 502 503 504 /50x.html;
+    location = /50x.html {
+        root /usr/share/nginx/html;
+    }
+}
