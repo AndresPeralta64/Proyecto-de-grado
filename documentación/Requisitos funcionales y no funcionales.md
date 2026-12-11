@@ -16,7 +16,7 @@ Los requisitos funcionales describen las acciones y los servicios que el sistema
 | **RF-008** | Registro de microcredenciales | El sistema debe permitir al Emisor registrar una nueva microcredencial, incluyendo la configuración de metadatos académicos bajo el estándar Open Badges 3.0 y el diseño o carga de la insignia digital asociada. |
 | **RF-009** | Asociación de insignia digital a microcredencial | El sistema debe permitir al Emisor diseñar una insignia digital mediante plantillas o cargar una insignia en formato PNG. |
 | **RF-010** | Visualización de insignias emitidas | El sistema debe permitir al Administrador ver y buscar las insignias emitidas por los Emisores. |
-| **RF-011** | Gestión de insignias digitales | El sistema debe permitir al Emisor emitir y revocar insignias digitales, además de buscar las insignias emitidas por él. |
+| **RF-011** | El sistema debe permitir al Emisor emitir insignias digitales y buscar las emitidas por él, y al Administrador y al Emisor revocar insignias activas con justificación obligatoria. |
 | **RF-012** | Gestión de insignias adquiridas | El sistema debe permitir al Receptor buscar y exportar las insignias obtenidas. |
 | **RF-013** | Verificación pública por terceros | El sistema debe permitir a cualquier usuario no registrado acceder a la URL pública de una insignia y obtener su *assertion* JSON-LD completo, incluyendo el *proof* criptográfico, para su verificación externa. |
 | **RF-014** | Visualización del perfil académico | El sistema debe permitir al Receptor agrupar insignias por categoría y agregar o quitar insignias de su perfil académico. |
