@@ -23,8 +23,10 @@ async function inicializarConfiguracion() {
     console.log('Cifrando la clave privada con AES-256 para almacenamiento seguro...');
     const clavePrivadaCifrada = cifrarAES(clavePrivada);
 
-    // URL institucional por defecto
-    const urlEmisor = 'https://microcredenciales.espoch.edu.ec';
+    // URL pública del emisor: la misma que usa la generación automática (utilidades/llaves.js)
+    const puerto = process.env.PORT || 3000;
+    const urlEmisor = process.env.URL_BACKEND || `http://localhost:${puerto}`;
+    console.log(`URL del emisor registrada: ${urlEmisor}`);
 
     console.log('Guardando la configuración en la base de datos...');
     await consultar(
