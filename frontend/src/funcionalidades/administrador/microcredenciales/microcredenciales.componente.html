@@ -745,7 +745,7 @@
       <ng-container *ngIf="microcredencialAEvaluar?.estado === 'PENDIENTE'">
         <!-- Aprobar -->
         <button type="button" (click)="confirmarAprobarMicrocredencial()"
-          [title]="esMicrocredencialPropia(microcredencialAEvaluar) ? 'Otro administrador debe aprobar las microcredenciales que usted registró' : ''"
+          [title]="esMicrocredencialPropia(microcredencialAEvaluar) ? 'No puede aprobar su propia microcredencial, espere a que la apruebe otro administrador' : ''"
           class="flex items-center gap-2 px-2.5 py-2 border text-white text-[14px] font-medium transition-all rounded-lg"
           [ngClass]="esMicrocredencialPropia(microcredencialAEvaluar)
             ? 'bg-[#94A3B8] border-[#94A3B8] opacity-60 cursor-not-allowed'

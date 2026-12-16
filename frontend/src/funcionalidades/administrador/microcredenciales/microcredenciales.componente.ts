@@ -373,7 +373,7 @@ export class MicrocredencialesComponente implements OnInit, OnDestroy {
   confirmarAprobarMicrocredencial() {
     if (!this.microcredencialAEvaluar) return;
     if (this.esMicrocredencialPropia(this.microcredencialAEvaluar)) {
-      this.lanzarNotificacion('No puede aprobar una microcredencial que usted registró. Otro administrador debe aprobarla', 'advertencia');
+      this.lanzarNotificacion('No puede aprobar su propia microcredencial, espere a que la apruebe otro administrador', 'advertencia');
       return;
     }
     this.microcredencialServicio.aprobarMicrocredencial(this.microcredencialAEvaluar.id).subscribe({

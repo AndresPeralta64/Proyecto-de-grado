@@ -261,7 +261,7 @@ const aprobarMicrocredencial = async (req, res) => {
     }
     // Un administrador no puede aprobar una microcredencial que él mismo registró
     if (Number(resMicro.rows[0].emisor) === Number(idAprobador)) {
-      return res.status(403).json({ exito: false, mensaje: 'No puede aprobar una microcredencial que usted registró. Otro administrador debe aprobarla.' });
+      return res.status(403).json({ exito: false, mensaje: 'No puede aprobar su propia microcredencial, espere a que la apruebe otro administrador.' });
     }
 
     const consulta = `
@@ -316,7 +316,7 @@ const cambiarEstado = async (req, res) => {
       );
       const micro = resPropia.rows[0];
       if (micro && Number(micro.emisor) === Number(idUsuario) && !micro.aprobado_en) {
-        return res.status(403).json({ exito: false, mensaje: 'No puede aprobar una microcredencial que usted registró. Otro administrador debe aprobarla.' });
+        return res.status(403).json({ exito: false, mensaje: 'No puede aprobar su propia microcredencial, espere a que la apruebe otro administrador.' });
       }
     }
 
