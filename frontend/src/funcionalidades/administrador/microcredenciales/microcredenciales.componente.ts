@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SidebarServicio } from '../../../core/servicios/sidebar.servicio';
 import { MicrocredencialServicio } from '../../../core/servicios/microcredencial.servicio';
+import { ServicioToken } from '../../../core/servicios/token.servicio';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -76,7 +77,8 @@ export class MicrocredencialesComponente implements OnInit, OnDestroy {
 
   constructor(
     private sidebarServicio: SidebarServicio,
-    private microcredencialServicio: MicrocredencialServicio
+    private microcredencialServicio: MicrocredencialServicio,
+    private tokenServicio: ServicioToken
   ) { }
 
   ngOnInit(): void {
@@ -108,6 +110,7 @@ export class MicrocredencialesComponente implements OnInit, OnDestroy {
             duracion_horas: item.duracion_horas,
             competencias: item.competencias,
             imagen_url: item.imagen_url,
+            id_emisor: item.id_emisor,
             emisor: item.emisor,
             emisor_correo: item.emisor_correo,
             nivel: item.nivel,
@@ -361,8 +364,18 @@ export class MicrocredencialesComponente implements OnInit, OnDestroy {
     this.microcredencialAEvaluar = null;
   }
 
+  // Un administrador no puede aprobar las microcredenciales que él mismo registró
+  esMicrocredencialPropia(item: any): boolean {
+    const usuario = this.tokenServicio.obtenerDatosUsuario();
+    return !!item && !!usuario && Number(item.id_emisor) === Number(usuario.id);
+  }
+
   confirmarAprobarMicrocredencial() {
     if (!this.microcredencialAEvaluar) return;
+    if (this.esMicrocredencialPropia(this.microcredencialAEvaluar)) {
+      this.lanzarNotificacion('No puede aprobar una microcredencial que usted registró. Otro administrador debe aprobarla', 'advertencia');
+      return;
+    }
     this.microcredencialServicio.aprobarMicrocredencial(this.microcredencialAEvaluar.id).subscribe({
       next: (res: any) => {
         if (res && res.exito) {
@@ -375,7 +388,7 @@ export class MicrocredencialesComponente implements OnInit, OnDestroy {
       },
       error: (err: any) => {
         console.error('Ha ocurrido un error al aprobar microcredencial:', err);
-        this.lanzarNotificacion('Ha ocurrido un error al aprobar la microcredencial', 'error');
+        this.lanzarNotificacion(err.error?.mensaje || 'Ha ocurrido un error al aprobar la microcredencial', 'error');
         this.cerrarModalEvaluar();
       }
     });

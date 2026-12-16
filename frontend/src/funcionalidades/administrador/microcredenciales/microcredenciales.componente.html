@@ -745,7 +745,11 @@
       <ng-container *ngIf="microcredencialAEvaluar?.estado === 'PENDIENTE'">
         <!-- Aprobar -->
         <button type="button" (click)="confirmarAprobarMicrocredencial()"
-          class="flex items-center gap-2 px-2.5 py-2 bg-[#10B981] border border-[#2EC89A] text-white text-[14px] font-medium hover:bg-[#059669] cursor-pointer transition-all rounded-lg">
+          [title]="esMicrocredencialPropia(microcredencialAEvaluar) ? 'Otro administrador debe aprobar las microcredenciales que usted registró' : ''"
+          class="flex items-center gap-2 px-2.5 py-2 border text-white text-[14px] font-medium transition-all rounded-lg"
+          [ngClass]="esMicrocredencialPropia(microcredencialAEvaluar)
+            ? 'bg-[#94A3B8] border-[#94A3B8] opacity-60 cursor-not-allowed'
+            : 'bg-[#10B981] border-[#2EC89A] hover:bg-[#059669] cursor-pointer'">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24">
             <path d="M0 0h24v24H0z" fill="none" />
             <path fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"

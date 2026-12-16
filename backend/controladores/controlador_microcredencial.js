@@ -252,6 +252,18 @@ const aprobarMicrocredencial = async (req, res) => {
   const { id } = req.params;
   const idAprobador = req.usuario.id;
   try {
+    const resMicro = await consultar(
+      'SELECT emisor FROM microcredencial WHERE id_microcredencial = $1 AND eliminado = false',
+      [id]
+    );
+    if (resMicro.rows.length === 0) {
+      return res.status(404).json({ exito: false, mensaje: 'La microcredencial no existe o ya fue eliminada.' });
+    }
+    // Un administrador no puede aprobar una microcredencial que él mismo registró
+    if (Number(resMicro.rows[0].emisor) === Number(idAprobador)) {
+      return res.status(403).json({ exito: false, mensaje: 'No puede aprobar una microcredencial que usted registró. Otro administrador debe aprobarla.' });
+    }
+
     const consulta = `
       UPDATE microcredencial 
       SET estado = 2, evaluado_por = COALESCE(evaluado_por, $1), inactivado_por = NULL, aprobado_en = COALESCE(aprobado_en, NOW()), justificacion_rechazo = NULL, ultima_actualizacion = NOW()
@@ -294,6 +306,20 @@ const cambiarEstado = async (req, res) => {
         return res.status(400).json({ exito: false, mensaje: 'Acción no permitida: un emisor solo puede inactivar una microcredencial aprobada y no puede reactivarla.' });
       }
     }
+
+    // Evita que un administrador apruebe por esta vía una microcredencial propia que nunca fue aprobada.
+    // Reactivar una propia que otro administrador ya aprobó sigue permitido.
+    if (Number(id_estado) === 2) {
+      const resPropia = await consultar(
+        'SELECT emisor, aprobado_en FROM microcredencial WHERE id_microcredencial = $1 AND eliminado = false',
+        [id]
+      );
+      const micro = resPropia.rows[0];
+      if (micro && Number(micro.emisor) === Number(idUsuario) && !micro.aprobado_en) {
+        return res.status(403).json({ exito: false, mensaje: 'No puede aprobar una microcredencial que usted registró. Otro administrador debe aprobarla.' });
+      }
+    }
+
     let consulta;
     let valores;
     if (Number(id_estado) === 2) { // Aprobada
