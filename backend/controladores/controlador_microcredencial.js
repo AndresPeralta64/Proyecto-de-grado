@@ -448,7 +448,7 @@ const obtenerMicrocredencialesPublicas = async (req, res) => {
         n.nombre AS nivel,
         a.nombre AS area_conocimiento,
         e.nombre AS estado,
-        (SELECT COUNT(*)::int FROM insignia_emitida ie WHERE ie.microcredencial = m.id_microcredencial AND ie.estado = 1) AS num_emisiones
+        (SELECT COUNT(*)::int FROM insignia_emitida ie WHERE ie.microcredencial = m.id_microcredencial) AS num_emisiones
       FROM microcredencial m
       JOIN usuario u_emisor ON m.emisor = u_emisor.id_usuario
       JOIN nivel_microcredencial n ON m.nivel = n.id_nivel
@@ -488,7 +488,7 @@ const obtenerDetalleMicrocredencialPublica = async (req, res) => {
         n.nombre AS nivel,
         a.nombre AS area_conocimiento,
         e.nombre AS estado,
-        (SELECT COUNT(*)::int FROM insignia_emitida ie WHERE ie.microcredencial = m.id_microcredencial AND ie.estado = 1) AS num_emisiones
+        (SELECT COUNT(*)::int FROM insignia_emitida ie WHERE ie.microcredencial = m.id_microcredencial) AS num_emisiones
       FROM microcredencial m
       JOIN usuario u_emisor ON m.emisor = u_emisor.id_usuario
       JOIN nivel_microcredencial n ON m.nivel = n.id_nivel

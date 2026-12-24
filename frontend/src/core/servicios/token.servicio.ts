@@ -12,6 +12,20 @@ export class ServicioToken {
     localStorage.setItem(this.claveToken, token);
   }
 
+  /**
+   * Reemplaza el token por uno con los roles vigentes, conservando el rol activo si aún le pertenece.
+   * Devuelve false cuando el usuario ya no tiene el rol con el que estaba trabajando.
+   */
+  renovarToken(token: string): boolean {
+    const rolEnUso = this.obtenerDatosUsuario()?.nombre_rol;
+    this.guardarToken(token);
+    const datos = this.obtenerDatosUsuario();
+
+    if (!rolEnUso || !(datos?.roles || []).includes(rolEnUso)) return false;
+    if (datos.nombre_rol !== rolEnUso) localStorage.setItem('rol_activo', rolEnUso);
+    return true;
+  }
+
   obtenerToken(): string | null {
     return localStorage.getItem(this.claveToken);
   }

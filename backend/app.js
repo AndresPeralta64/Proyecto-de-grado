@@ -37,7 +37,7 @@ if (process.env.NODE_ENV === 'production') {
 app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" }
 })); // Protege la aplicación permitiendo recursos cruzados para imágenes
-app.use(cors());   // Habilita el intercambio de recursos de origen cruzado
+app.use(cors({ exposedHeaders: ['X-Token-Renovado'] }));   // Habilita el intercambio de recursos de origen cruzado
 app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));

@@ -698,7 +698,7 @@ export class InsigniasEmisorComponente implements OnInit, OnDestroy {
         next: (res: any) => {
           const todosUsuarios = res.datos || [];
           this.receptores = todosUsuarios.filter((u: any) =>
-            (u.roles || []).some((r: any) => r.nombre?.toLowerCase() === 'receptor')
+            u.activo && (u.roles || []).some((r: any) => r.nombre?.toLowerCase() === 'receptor')
           );
         },
         error: (err: any) => {

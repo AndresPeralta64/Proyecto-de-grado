@@ -53,7 +53,18 @@ const emitirInsignias = async (req, res) => {
     const resDuplicados = await consultar(queryDuplicados, [idMicrocredencial, receptoresIds]);
     const setDuplicados = new Set(resDuplicados.rows.map(r => r.receptor));
 
-    const queryUsuarios = 'SELECT id_usuario, nombres, apellidos, correo FROM usuario WHERE id_usuario = ANY($1::int[])';
+    // Solo son válidos los usuarios activos que tienen el rol Receptor
+    const queryUsuarios = `
+      SELECT u.id_usuario, u.nombres, u.apellidos, u.correo
+      FROM usuario u
+      WHERE u.id_usuario = ANY($1::int[])
+        AND u.activo = true
+        AND EXISTS (
+          SELECT 1 FROM usuario_rol ur
+          JOIN rol r ON ur.rol = r.id_rol
+          WHERE ur.usuario = u.id_usuario AND r.nombre = 'Receptor'
+        )
+    `;
     const resUsuarios = await consultar(queryUsuarios, [receptoresIds]);
     const mapaUsuarios = {};
     resUsuarios.rows.forEach(u => mapaUsuarios[u.id_usuario] = u);
@@ -94,14 +105,15 @@ const emitirInsignias = async (req, res) => {
 
               const receptor = mapaUsuarios[idReceptor];
               if (!receptor) {
-                resultados.fallidas.push({ idReceptor, razon: 'Usuario receptor no encontrado' });
+                resultados.fallidas.push({ idReceptor, razon: 'El usuario no existe, está inactivo o no tiene el rol de Receptor' });
                 return;
               }
 
               // c. Generar UUID y URL
               const idGlobal = uuidv4();
               const urlExterno = `${host}/api/public/assertions/${idGlobal}`;
-              const fechaEmision = new Date().toISOString();
+              const momentoEmision = new Date();
+              const fechaEmision = momentoEmision.toISOString();
 
               // d. Construir Assertion JSON-LD (Open Badges 3.0)
               const assertion = {
@@ -208,7 +220,8 @@ const emitirInsignias = async (req, res) => {
 
               await consultar(insertQuery, [
                 idMicrocredencial, idEmisor, idReceptor, idGlobal, urlExterno, proofValueBase58,
-                `${host}/api/public/issuer`, fechaEmision, fotoUrlBaked, finalJsonLd
+                // Se envía el objeto Date (no el texto ISO en UTC): la columna es timestamp sin zona horaria
+                `${host}/api/public/issuer`, momentoEmision, fotoUrlBaked, finalJsonLd
               ]);
 
               resultados.emitidas.push({ idReceptor, idGlobal });
@@ -278,8 +291,7 @@ const obtenerHistorial = async (req, res) => {
           WHEN ie.estado = 1 THEN 'ACTIVA'
           WHEN ie.estado = 2 THEN 'REVOCADA'
           ELSE 'DESCONOCIDO'
-        END AS estado,
-        TO_CHAR(ie.fecha_emision, 'DD/MM/YYYY HH24:MI') AS fecha
+        END AS estado
       FROM insignia_emitida ie
       JOIN usuario u ON ie.receptor = u.id_usuario
       LEFT JOIN carrera c ON u.carrera = c.id_carrera
@@ -374,8 +386,7 @@ const obtenerHistorialGeneral = async (req, res) => {
           WHEN ie.estado = 1 THEN 'ACTIVA'
           WHEN ie.estado = 2 THEN 'REVOCADA'
           ELSE 'DESCONOCIDO'
-        END AS estado,
-        TO_CHAR(ie.fecha_emision, 'DD/MM/YYYY HH24:MI') AS fecha
+        END AS estado
       FROM insignia_emitida ie
       JOIN usuario u ON ie.receptor = u.id_usuario
       JOIN usuario e ON ie.emisor = e.id_usuario
@@ -423,8 +434,7 @@ const obtenerHistorialReceptor = async (req, res) => {
           WHEN ie.estado = 1 THEN 'ACTIVA'
           WHEN ie.estado = 2 THEN 'REVOCADA'
           ELSE 'DESCONOCIDO'
-        END AS estado,
-        TO_CHAR(ie.fecha_emision, 'DD/MM/YYYY HH24:MI') AS fecha
+        END AS estado
       FROM insignia_emitida ie
       JOIN usuario ur ON ie.receptor = ur.id_usuario
       JOIN usuario ue ON ie.emisor = ue.id_usuario
@@ -472,8 +482,7 @@ const obtenerInsigniaPublica = async (req, res) => {
           WHEN ie.estado = 1 THEN 'ACTIVA'
           WHEN ie.estado = 2 THEN 'REVOCADA'
           ELSE 'DESCONOCIDO'
-        END AS estado,
-        TO_CHAR(ie.fecha_emision, 'DD/MM/YYYY HH24:MI') AS fecha
+        END AS estado
       FROM insignia_emitida ie
       JOIN usuario ur ON ie.receptor = ur.id_usuario
       JOIN usuario ue ON ie.emisor = ue.id_usuario
