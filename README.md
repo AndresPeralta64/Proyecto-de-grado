@@ -10,7 +10,7 @@ La plataforma permite diseñar, aprobar, emitir, almacenar, compartir y validar 
 
 * **Estándar Open Badges 3.0 & W3C:** Emisión de credenciales con sintaxis JSON-LD, identificadores universales persistentes (UUID v4) y prueba criptográfica con cryptosuite `eddsa-rdfc-2022`.
 * **Firma criptográfica asimétrica EdDSA (Ed25519):** Generación y gestión de claves institucionales en formato JWK (`JsonWebKey2020`).
-* **Incrustación de metadatos en PNG:** Inyección de aserciones JSON-LD directamente en el chunk `tEXt` de las imágenes de insignias para portabilidad fuera de la plataforma.
+* **Incrustación de metadatos en PNG:** Inyección de aserciones JSON-LD directamente en el chunk `iTXt` (`openbadgecredential`) de las imágenes de insignias para portabilidad fuera de la plataforma.
 * **Cifrado en reposo (AES-256-CBC):** La clave privada institucional se almacena cifrada en la base de datos y se descifra únicamente en la memoria del servidor al firmar.
 * **Control de acceso basado en roles (RBAC):**
   * **Administrador:** Aprobación de microcredenciales, gestión de usuarios, auditoría de emisiones y métricas globales.
@@ -33,7 +33,7 @@ La plataforma permite diseñar, aprobar, emitir, almacenar, compartir y validar 
 | **Seguridad Token** | JSON Web Tokens (`jsonwebtoken`) | `9.0.3` | Autenticación *stateless* (HS256) con expiración de 12 horas. |
 | **Hash de Contraseñas**| `bcryptjs` | `3.0.3` | Hashing unidireccional con 10 rondas de salt. |
 | **Carga de Archivos**| Multer | `2.1.1` | Almacenamiento validado de fotos de perfil e imágenes de insignias. |
-| **Manipulación PNG** | `png-chunk-text` / `png-chunks-*` | `1.0.0` | Inyección y lectura de chunks PNG para el proceso de *baking*. |
+| **Manipulación PNG** | `png-chunks-extract` / `png-chunks-encode` | `1.0.0` | Inyección y lectura de chunks PNG para el proceso de *baking*. |
 | **Servidor Web / Proxy**| Nginx | `Alpine` | Servidor estático para la SPA y proxy inverso hacia la API Node.js. |
 | **Contenedores** | Docker & Docker Compose | `24+` / `v2+` | Entorno reproducible y despliegue automatizado en un solo paso. |
 
@@ -246,7 +246,8 @@ Para garantizar la integridad y persistencia histórica de las credenciales e in
 ## Verificación de insignias externas (Open Badges 3.0)
 
 Cualquier insignia descargada en formato PNG puede ser verificada independientemente por plataformas de terceros compatibles con Open Badges 3.0 (o verificadores oficiales de 1EdTech / IMS Global):
-1. El archivo PNG contiene un chunk `tEXt` con la etiqueta `openbadges`.
+1. El archivo PNG contiene un chunk `iTXt` con la etiqueta `openbadgecredential`.
+   Las insignias emitidas con el formato anterior se actualizan ejecutando en `backend/` `node bin/regenerar_png_insignias.js --aplicar` (sin `--aplicar` solo simula).
 2. El verificador extrae el documento JSON-LD y resuelve la clave pública del emisor en la URL persistente:
    `https://<dominio>/api/public/issuer`
 3. Se recalcula el hash canónico del documento (URDNA2015) y se comprueba la firma Ed25519 (`DataIntegrityProof`).

@@ -3,12 +3,10 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
-const extractChunks = require('png-chunks-extract');
-const encodeChunks = require('png-chunks-encode');
-const textChunk = require('png-chunk-text');
 const bs58 = require('bs58');
 const jsonld = require('jsonld');
 const { cargadorJsonLd } = require('../utilidades/cargador_jsonld');
+const { incrustarCredencialEnPng } = require('../utilidades/png_insignia');
 const { verificarAssertionOB3 } = require('../utilidades/verificador_ob3');
 const { firmarEd25519 } = require('../servicios/servicio_criptografia');
 const { obtenerClaves } = require('../utilidades/llaves');
@@ -186,10 +184,7 @@ const emitirInsignias = async (req, res) => {
               let fotoUrlBaked = null;
 
               if (bufferOriginal) {
-                const chunks = extractChunks(bufferOriginal);
-                const openBadgesChunk = textChunk.encode('openbadges', JSON.stringify(finalJsonLd));
-                chunks.splice(-1, 0, openBadgesChunk);
-                const bufferBaked = encodeChunks(chunks);
+                const bufferBaked = incrustarCredencialEnPng(bufferOriginal, finalJsonLd);
 
                 const fechaObj = new Date();
                 const d = String(fechaObj.getDate()).padStart(2, '0');
